@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-182702-A16B-TongXStateCrossBlockFreezing",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "For the real channel and block-pure test family below, the channel maps every X-state to an X-state and freezes the unified conjugate imaginarity on every test state if and only if there are a real orthogonal block permutation $U$ and a real positive semidefinite matrix $G$ indexed by the blocks, with $G_{ss}=1$, such that on every complex matrix $X$,\n$$\n\\Phi(X)=U\\left(\\sum_{s,t}G_{st}P_sXP_t\\right)U^{T}.\n$$\nHere $U$ maps each pair block orthogonally onto a pair block and acts as the identity on the central line when present. For every such representation, $\\Phi$ is conjugation on the full matrix algebra by a real orthogonal matrix if and only if $\\operatorname{rank}G=1$. In this case signs on the input blocks can be absorbed into the conjugating matrix. If $\\operatorname{rank}G>1$, at least one cross-block sector has $|G_{st}|<1$, so a nonzero coherence in that sector is attenuated. Every diagonal block has multiplier one.\n\nWith at least two blocks, the real trace-preserving pinching channel $\\Pi(X)=\\sum_s P_sXP_s$ fixes every X-state and annihilates all cross-block sectors. It corresponds to $G=I$ and is a counterexample to the full-channel unitary requirement in the printed Theorems Two and Three. With one block the Gram factor is necessarily $[1]$.",
+          "title": "Cross-block coherence in Tong and colleagues’ X-state freezing theorems",
+          "value": "The corrected classification determines precisely how an X-state freezing channel acts on every cross-block coherence and identifies when the entire channel is real orthogonal conjugation."
+        },
+        "zh": {
+          "statement": "对下述实量子通道及块纯测试族，通道将每个 X 态映为 X 态，且在每个测试态上冻结统一共轭虚性，当且仅当存在实正交块置换 $U$ 和由块编号索引的实半正定矩阵 $G$，满足 $G_{ss}=1$，并且对任意复矩阵 $X$ 有\n$$\n\\Phi(X)=U\\left(\\sum_{s,t}G_{st}P_sXP_t\\right)U^{T}.\n$$\n其中 $U$ 将每个配对块正交地映到某个配对块，在奇数维中心线上的作用为恒等。对任一这样的表示，$\\Phi$ 在全矩阵代数上是实正交共轭，当且仅当 $\\operatorname{rank}G=1$。此时可将输入块上的符号吸收到共轭矩阵内。若 $\\operatorname{rank}G>1$，则至少一个跨块扇区满足 $|G_{st}|<1$，该扇区的非零相干会衰减。每个对角块的乘子均为一。\n\n存在至少两个块时，实保迹块投影通道 $\\Pi(X)=\\sum_s P_sXP_s$ 固定每个 X 态并消去所有跨块扇区。它对应 $G=I$，反驳原文定理二和三的全通道实酉必要性。仅有一个块时，Gram 因子必为 $[1]$。",
+          "title": "Tong 等人 X 态冻结定理的跨块相干更正",
+          "value": "更正后的分类确定了冻结 X 态的通道对每个跨块相干分量的作用，并给出全通道为实正交共轭的充要条件。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Qingchen Tong",
+          "Yijie Zheng",
+          "Chuanfa Wu",
+          "Zhaoqi Wu"
+        ],
+        "locator": "Section Four, subsection Three, Theorems Two and Three and Appendix C in the original paper. The written replacement is in the Cross-block coherences section of the fixed Trureturing library note.",
+        "path": "README.md",
+        "prior_credit": "Tong, Zheng, Wu and Wu introduced the source test families and asserted full-channel unitarity. The Trureturing correction gives the pinching counterexample and the exact Gram correlation classification. The fixed note was added by lexa-ms and identifies the correction comment.",
+        "revision": "b9d0be7c3d09816029df3c8286f3c2a112bb224d",
+        "sha256": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51"
+      },
+      "state": "preparing",
+      "target_digest": "8993c54777ddcba16eedb58684a12851ba75c45cba5bde0b52cdf02730b8e82b"
+    }
+  }
 }
