@@ -24,6 +24,30 @@
           "value": "更正后的分类确定了冻结 X 态的通道对每个跨块相干分量的作用，并给出全通道为实正交共轭的充要条件。"
         }
       },
+      "review": {
+        "boundary_cases": "d=1 仅有中心线，实保迹通道为恒等。d=2 仅有配对块，整个纯非实测试族迫使实正交共轭。这两种情况下 G=[1]。d=3 和 d=4 分别是奇、偶至少两块的最小维数，pinching 分别反驳印刷定理三和二。零权重、α=0、α=1 和 β=0 均在量词范围之外。",
+        "correspondence": {
+          "conclusion": "主等价式在全矩阵代数上逐一给出 Φ(X)。随后的两个合取给出任意这类表示的秩一充要条件、秩大于一时严格衰减的异块扇区，以及多块 pinching 的实通道、Gram 表示、固定态、消相干和非正交共轭各性质。",
+          "correspondence": "英文陈述和假设与 README 对应段逐字节相等。登记的中文陈述逐项保留量词、正性、全矩阵范围、中心规范、秩和反例。登记的 leanStatement 与 Target.lean 逐字节相等。两种原论文权重是冻结分类的代入实例。印刷定理以全通道酉为必要条件，G=I 的反例在有至少两块时同时冻结整个测试族。",
+          "definitions": "双语冻结文本的反序对合、X 态、实 Kraus 通道、谱幂、逐项共轭及块纯非实测试与 Target 的相应定义一致。矩阵谱幂的迹取实部保留 Q 的值，因为两个半正定因子乘积的迹是非负实数。酉的共轭转置在实矩阵上等于转置。",
+          "hypotheses": "对每个 d≥1、每个允许的固定 α、β 和每组固定实权重 w_s>0、∑w_s=1，独立考察每个全复矩阵自映射 Φ。左侧合取实 Kraus、保持全部 X 态及对每个独立探针的数值冻结。书面更正使用同一组实通道与保 X 态假设。通道线性性来自 Kraus 表示，块对角密度矩阵张成对应的复块对角代数。",
+          "reviewer": "site-review-vs8zYrDXTpWepyaWyRjad64nWDjnjaBTckWhNlW4QKc",
+          "scope": "内容评审涵盖书面更正的必要性、充分性、秩与维数边界。任意固定正权重是相对 Tong 论文的推广，团队选入冻结目标，Trureturing 文本已有证明。中心恒等的符号规范、秩双向及衰减表述和单块特例由同一 Gram 表示直接推出。文献笔记第 14–47 行的有限校准、Hurwitz–Radon 秩界和方形 qutrit 两探针结果属于不同测试问题。",
+          "source_statement": "原论文 arXiv:2612.16373v1 §4.3 定理二（PDF 第 16 页）与定理三（第 17 页）分别给出偶数维和奇数维的固定权重测试族，并断言全通道实酉。附录 C 第 22–25 页证明的是定理二，第 25 页从逐块酉作用推到单一全通道酉。Trureturing 固定笔记第 49–57 行给出更正分类，所链接的议题 1986 更正评论给出详细证明。"
+        },
+        "dependencies": "原论文 §2 的度量公式、§3 的二阶块公式和引理 1–3、§4.1 的 X 态定义与 §4.3 的原测试族用于对应。详细更正使用 Lieb 联合凹性及其数据处理、分数幂的算子单调性和积分表示、二维通道纯态保持与 Choi 秩一、实 Gram 分解。秩判据使用单位 Gram 向量的 Cauchy–Schwarz 和正交共轭的 Hilbert–Schmidt 等距性。评审范围为固定字节、数学陈述和书面证明。",
+        "domains": "复矩阵大小为 d×d，d≥1。通道定义域含任意复矩阵，探针和通道输出为半正定迹一态。块标签为 Fin ((d+1)/2)，中心线仅存在于奇数维。权重、Gram 矩阵、正交因子和参数取实数。α、1−α、β 均为正，β=1 包含在内。",
+        "evidence": {
+          "audit_sha256": "f6d6864293f92ab3fe8017ced4fe0589cbe7c1577e5f7c5a41a84bd21cde89ee",
+          "owner_pull_request": 1,
+          "proposal_sha256": "9aa4a06b70acad72b5cd20fb49bf6df7fb8acc381b075d9c73926ddec74ea0e7"
+        },
+        "nonvacuity": "每个允许维数都可用原论文权重或任意严格正归一权重构造探针，每个配对块可独立取 (e_i±i e_j)/√2，单中心取其基向量。恒等通道给出秩一见证，多块 pinching 给出秩等于块数的见证，跨块矩阵单位给出实际的非零衰减扇区。",
+        "preparer": "site-publication-b9d0be7c3d09816029df3c8286f3c2a112bb224d",
+        "reviewer": "site-review-vs8zYrDXTpWepyaWyRjad64nWDjnjaBTckWhNlW4QKc",
+        "source_sha256": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51",
+        "target_digest": "8993c54777ddcba16eedb58684a12851ba75c45cba5bde0b52cdf02730b8e82b"
+      },
       "source": {
         "authors": [
           "Qingchen Tong",
@@ -37,7 +61,7 @@
         "revision": "b9d0be7c3d09816029df3c8286f3c2a112bb224d",
         "sha256": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "8993c54777ddcba16eedb58684a12851ba75c45cba5bde0b52cdf02730b8e82b"
     }
   }
