@@ -1,0 +1,144 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $d\\ge 1$ and fix the reference basis $e_1,\\ldots,e_d$. Use the orbits of $i\\mapsto d+1-i$ as blocks and let $P_s$ be the corresponding orthogonal projections.",
+      "id": "reverse-index-blocks",
+      "lean_fragment": "abbrev TongXFreezing.CMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\nabbrev TongXFreezing.RMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℝ\nabbrev TongXFreezing.Block (d : ℕ) := Fin ((d + 1) / 2)\n\ndef TongXFreezing.blockOf {d : ℕ} (i : Fin d) : Block d := by\n  refine ⟨min i.val (d - 1 - i.val), ?_⟩\n  have hi := i.isLt\n  by_cases h : i.val ≤ d - 1 - i.val\n  · rw [min_eq_left h]\n    omega\n  · have h' : d - 1 - i.val ≤ i.val := by omega\n    rw [min_eq_right h']\n    omega",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An X-state is a positive semidefinite complex matrix of trace one with zero entries between different blocks.",
+      "id": "x-state-preservation",
+      "lean_fragment": "def TongXFreezing.xState {d : ℕ} (ρ : CMatrix d) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1 ∧\n    ∀ i j, blockOf i ≠ blockOf j → ρ i j = 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The map $\\Phi$ acts on the full complex matrix algebra in dimension $d$ and has a real Kraus representation with $\\sum_k K_k^T K_k=I$.",
+      "id": "real-kraus-channel",
+      "lean_fragment": "def TongXFreezing.isRealChannel {d : ℕ} (Φ : CMatrix d → CMatrix d) : Prop :=\n  ∃ (r : ℕ) (K : Fin r → CMatrix d),\n    (∀ k i j, (K k i j).im = 0) ∧\n    (∑ k, (K k).conjTranspose * K k) = 1 ∧\n    ∀ X, Φ X = ∑ k, K k * X * (K k).conjTranspose",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix $0<\\alpha<1$ and $0<\\beta\\le 1$. Set $Q_\\alpha(\\rho)=\\operatorname{Tr}(\\rho^\\alpha\\bar\\rho^{1-\\alpha})$ and\n$$\nM_{\\alpha,\\beta}(\\rho)=\\frac{1-Q_\\alpha(\\rho)^\\beta}{(1-\\alpha)\\beta}.\n$$\nThe bar is entrywise conjugation and powers are spectral, including at zero eigenvalues.",
+      "id": "spectral-affinity",
+      "lean_fragment": "noncomputable def TongXFreezing.imaginarity {d : ℕ} (α β : ℝ) (ρ : CMatrix d) : ℝ :=\n  let ρbar : CMatrix d := Matrix.of fun i j => star (ρ i j)\n  (1 - (((ρ ^ α) * (ρbar ^ (1 - α))).trace.re) ^ β) / ((1 - α) * β)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix any weights $w_s>0$ with $\\sum_s w_s=1$. The test states are $\\rho=\\bigoplus_s w_s\\rho_s$, with independently variable pure nonreal states $\\rho_s$ on the pair blocks and the unique trace-one state on the central line when present.",
+      "id": "positive-weights-and-probes",
+      "lean_fragment": "def TongXFreezing.pureBlockVector {d : ℕ} (s : Block d) (v : Fin d → ℂ) : Prop :=\n  (∀ i, blockOf i ≠ s → v i = 0) ∧\n  (∑ i, Complex.normSq (v i)) = 1 ∧\n  ((∃ i j, i ≠ j ∧ blockOf i = s ∧ blockOf j = s) →\n    ∃ i j, blockOf i = s ∧ blockOf j = s ∧ (v i * star (v j)).im ≠ 0)\n\nnoncomputable def TongXFreezing.probe {d : ℕ} (w : Block d → ℝ)\n    (v : Block d → Fin d → ℂ) : CMatrix d :=\n  Matrix.of fun i j => ∑ s, (w s : ℂ) * (v s i * star (v s j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Freezing means $M_{\\alpha,\\beta}(\\Phi(\\rho))=M_{\\alpha,\\beta}(\\rho)$ for every such $\\rho$ at this fixed parameter pair.",
+      "id": "uniform-freezing",
+      "lean_fragment": "  (∀ (d : ℕ), 1 ≤ d → ∀ (α β : ℝ), 0 < α → α < 1 → 0 < β → β ≤ 1 →\n    ∀ (w : Block d → ℝ), (∀ s, 0 < w s) → (∑ s, w s) = 1 →\n    ∀ (Φ : CMatrix d → CMatrix d),\n      ((isRealChannel Φ ∧ (∀ ρ, xState ρ → xState (Φ ρ)) ∧\n        (∀ v : Block d → Fin d → ℂ, (∀ s, pureBlockVector s (v s)) →\n          imaginarity α β (Φ (probe w v)) = imaginarity α β (probe w v))) ↔",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the real channel and block-pure test family below, the channel maps every X-state to an X-state and freezes the unified conjugate imaginarity on every test state if and only if there are a real orthogonal block permutation $U$ and a real positive semidefinite matrix $G$ indexed by the blocks, with $G_{ss}=1$, such that on every complex matrix $X$,\n$$\n\\Phi(X)=U\\left(\\sum_{s,t}G_{st}P_sXP_t\\right)U^{T}.\n$$",
+      "id": "full-matrix-classification",
+      "lean_fragment": "        ∃ (σ : Equiv.Perm (Block d)) (U : RMatrix d) (G : Matrix (Block d) (Block d) ℝ),\n          blockPermutation σ U ∧ correlation (d := d) G ∧\n            ∀ X, Φ X = conjugateBy U (gramMultiplier G X))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $U$ maps each pair block orthogonally onto a pair block and acts as the identity on the central line when present.",
+      "id": "orthogonal-block-permutation",
+      "lean_fragment": "def TongXFreezing.orthogonal {d : ℕ} (U : RMatrix d) : Prop :=\n  U.transpose * U = 1 ∧ U * U.transpose = 1\n\ndef TongXFreezing.blockPermutation {d : ℕ}\n    (σ : Equiv.Perm (Block d)) (U : RMatrix d) : Prop :=\n  orthogonal U ∧\n  (∀ i j, blockOf i ≠ σ (blockOf j) → U i j = 0) ∧\n  (∀ i, i.val + i.val + 1 = d → σ (blockOf i) = blockOf i ∧ U i i = 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Every diagonal block has multiplier one.",
+      "id": "correlation-and-diagonal",
+      "lean_fragment": "def TongXFreezing.correlation {d : ℕ} (G : Matrix (Block d) (Block d) ℝ) : Prop :=\n  G.PosSemidef ∧ ∀ s, G s s = 1\n\nnoncomputable def TongXFreezing.conjugateBy {d : ℕ} (U : RMatrix d) (X : CMatrix d) : CMatrix d :=\n  let W : CMatrix d := Matrix.of fun i j => (U i j : ℂ)\n  W * X * W.conjTranspose\n\nnoncomputable def TongXFreezing.gramMultiplier {d : ℕ} (G : Matrix (Block d) (Block d) ℝ)\n    (X : CMatrix d) : CMatrix d :=\n  Matrix.of fun i j => (G (blockOf i) (blockOf j) : ℂ) * X i j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such representation, $\\Phi$ is conjugation on the full matrix algebra by a real orthogonal matrix if and only if $\\operatorname{rank}G=1$. In this case signs on the input blocks can be absorbed into the conjugating matrix. If $\\operatorname{rank}G>1$, at least one cross-block sector has $|G_{st}|<1$, so a nonzero coherence in that sector is attenuated.",
+      "id": "rank-and-coherence",
+      "lean_fragment": "  (∀ (d : ℕ), 1 ≤ d → ∀ (Φ : CMatrix d → CMatrix d)\n      (σ : Equiv.Perm (Block d)) (U : RMatrix d) (G : Matrix (Block d) (Block d) ℝ),\n    blockPermutation σ U → correlation (d := d) G →\n    (∀ X, Φ X = conjugateBy U (gramMultiplier G X)) →\n    (((∃ V : RMatrix d, orthogonal V ∧ ∀ X, Φ X = conjugateBy V X) ↔ G.rank = 1) ∧\n      (1 < G.rank → ∃ s t, s ≠ t ∧ |G s t| < 1))) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With at least two blocks, the real trace-preserving pinching channel $\\Pi(X)=\\sum_s P_sXP_s$ fixes every X-state and annihilates all cross-block sectors. It corresponds to $G=I$ and is a counterexample to the full-channel unitary requirement in the printed Theorems Two and Three.",
+      "id": "pinching-counterexample",
+      "lean_fragment": "  (∀ (d : ℕ), 2 ≤ (d + 1) / 2 →\n    isRealChannel (@pinching d) ∧\n    (∀ (X : CMatrix d), pinching X = gramMultiplier (1 : Matrix (Block d) (Block d) ℝ) X) ∧\n    (∀ ρ, xState ρ → pinching ρ = ρ) ∧\n    (∀ (X : CMatrix d) i j, blockOf i ≠ blockOf j → pinching X i j = 0) ∧\n    ¬ (∃ V : RMatrix d, orthogonal V ∧ ∀ X, pinching X = conjugateBy V X))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With one block the Gram factor is necessarily $[1]$.",
+      "id": "one-block",
+      "lean_fragment": "def TongXFreezing.correlation {d : ℕ} (G : Matrix (Block d) (Block d) ℝ) : Prop :=\n  G.PosSemidef ∧ ∀ s, G s s = 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-b9d0be7c3d09816029df3c8286f3c2a112bb224d",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target formalizes the written correction. For each fixed allowed parameter pair and each fixed strictly positive weight vector, it characterizes the real X-state-preserving channels that freeze every test. A real orthogonal block permutation accounts for the action within blocks, and a real correlation matrix gives the multiplier on each cross-block sector. The target records the exact rank-one criterion and the pinching counterexample. [Fixed Trureturing note](https://github.com/the-omega-institute/trureturing/blob/031995c352cb807a27d6f572346bebfc873f55ce/Library/Divergence/tong2026freezingimaginarity.md#L49)",
+      "credit": "The paper's test families and relative-entropy measure come from Qingchen Tong, Yijie Zheng, Chuanfa Wu and Zhaoqi Wu. The Trureturing note records the correction and links the full proof by GitHub user AlyciaBHZ in issue 1986. The proof covers the extension from the paper's weights to arbitrary fixed strictly positive weights. [Correction comment](https://github.com/the-omega-institute/trureturing-requests/issues/1986#issuecomment-7627769444)",
+      "motivation": "Tong, Zheng, Wu and Wu introduced even- and odd-dimensional block-pure X-state tests for freezing unified conjugate imaginarity. The tests act on a block-diagonal state space. Pinching fixes that entire space while erasing coherences between distinct blocks. [Original paper, §4.3 and Appendix C](https://arxiv.org/pdf/2612.16373v1)",
+      "statement": "For the real channel and block-pure test family below, the channel maps every X-state to an X-state and freezes the unified conjugate imaginarity on every test state if and only if there are a real orthogonal block permutation $U$ and a real positive semidefinite matrix $G$ indexed by the blocks, with $G_{ss}=1$, such that on every complex matrix $X$,\n$$\n\\Phi(X)=U\\left(\\sum_{s,t}G_{st}P_sXP_t\\right)U^{T}.\n$$\nHere $U$ maps each pair block orthogonally onto a pair block and acts as the identity on the central line when present. For every such representation, $\\Phi$ is conjugation on the full matrix algebra by a real orthogonal matrix if and only if $\\operatorname{rank}G=1$. In this case signs on the input blocks can be absorbed into the conjugating matrix. If $\\operatorname{rank}G>1$, at least one cross-block sector has $|G_{st}|<1$, so a nonzero coherence in that sector is attenuated. Every diagonal block has multiplier one.\n\nWith at least two blocks, the real trace-preserving pinching channel $\\Pi(X)=\\sum_s P_sXP_s$ fixes every X-state and annihilates all cross-block sectors. It corresponds to $G=I$ and is a counterexample to the full-channel unitary requirement in the printed Theorems Two and Three. With one block the Gram factor is necessarily $[1]$.",
+      "title": "Cross-block coherence in Tong and colleagues’ X-state freezing theorems"
+    },
+    "zh": {
+      "contribution": "冻结目标形式化了已有的书面更正。在每组固定允许参数和固定严格正块权下，它刻画保 X 态且在整个测试族上冻结的实通道。实正交块置换决定块内作用，实相关矩阵逐一给出跨块乘子。目标还陈述了实正交共轭的秩一充要条件和块投影反例。 [Trureturing 固定笔记](https://github.com/the-omega-institute/trureturing/blob/031995c352cb807a27d6f572346bebfc873f55ce/Library/Divergence/tong2026freezingimaginarity.md#L49)",
+      "credit": "原论文的测试族和相对熵度量归属 Qingchen Tong、Yijie Zheng、Chuanfa Wu 和 Zhaoqi Wu。Trureturing 笔记载录更正，并链接 AlyciaBHZ 在议题 1986 提供的详细证明。该证明已覆盖从原论文权重到任意固定严格正权重的推广。 [更正评论](https://github.com/the-omega-institute/trureturing-requests/issues/1986#issuecomment-7627769444)",
+      "motivation": "Tong、Zheng、Wu 和 Wu 用偶数维和奇数维的块纯 X 态研究统一共轭虚性的冻结。测试空间由块对角态组成。块投影固定这个空间中的每个态，同时消去不同块之间的相干。 [原论文 §4.3、附录 C](https://arxiv.org/pdf/2612.16373v1)",
+      "statement": "对下述实量子通道及块纯测试族，通道将每个 X 态映为 X 态，且在每个测试态上冻结统一共轭虚性，当且仅当存在实正交块置换 $U$ 和由块编号索引的实半正定矩阵 $G$，满足 $G_{ss}=1$，并且对任意复矩阵 $X$ 有\n$$\n\\Phi(X)=U\\left(\\sum_{s,t}G_{st}P_sXP_t\\right)U^{T}.\n$$\n其中 $U$ 将每个配对块正交地映到某个配对块，在奇数维中心线上的作用为恒等。对任一这样的表示，$\\Phi$ 在全矩阵代数上是实正交共轭，当且仅当 $\\operatorname{rank}G=1$。此时可将输入块上的符号吸收到共轭矩阵内。若 $\\operatorname{rank}G>1$，则至少一个跨块扇区满足 $|G_{st}|<1$，该扇区的非零相干会衰减。每个对角块的乘子均为一。\n\n存在至少两个块时，实保迹块投影通道 $\\Pi(X)=\\sum_s P_sXP_s$ 固定每个 X 态并消去所有跨块扇区。它对应 $G=I$，反驳原文定理二和三的全通道实酉必要性。仅有一个块时，Gram 因子必为 $[1]$。",
+      "title": "Tong 等人 X 态冻结定理的跨块相干更正"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-182702-A16B-TongXStateCrossBlockFreezing",
+  "review_scope": {
+    "boundary_cases": "d=1 仅有中心线，实保迹通道为恒等。d=2 仅有配对块，整个纯非实测试族迫使实正交共轭。这两种情况下 G=[1]。d=3 和 d=4 分别是奇、偶至少两块的最小维数，pinching 分别反驳印刷定理三和二。零权重、α=0、α=1 和 β=0 均在量词范围之外。",
+    "correspondence": {
+      "conclusion": "主等价式在全矩阵代数上逐一给出 Φ(X)。随后的两个合取给出任意这类表示的秩一充要条件、秩大于一时严格衰减的异块扇区，以及多块 pinching 的实通道、Gram 表示、固定态、消相干和非正交共轭各性质。",
+      "correspondence": "英文陈述和假设与 README 对应段逐字节相等。登记的中文陈述逐项保留量词、正性、全矩阵范围、中心规范、秩和反例。登记的 leanStatement 与 Target.lean 逐字节相等。两种原论文权重是冻结分类的代入实例。印刷定理以全通道酉为必要条件，G=I 的反例在有至少两块时同时冻结整个测试族。",
+      "definitions": "双语冻结文本的反序对合、X 态、实 Kraus 通道、谱幂、逐项共轭及块纯非实测试与 Target 的相应定义一致。矩阵谱幂的迹取实部保留 Q 的值，因为两个半正定因子乘积的迹是非负实数。酉的共轭转置在实矩阵上等于转置。",
+      "hypotheses": "对每个 d≥1、每个允许的固定 α、β 和每组固定实权重 w_s>0、∑w_s=1，独立考察每个全复矩阵自映射 Φ。左侧合取实 Kraus、保持全部 X 态及对每个独立探针的数值冻结。书面更正使用同一组实通道与保 X 态假设。通道线性性来自 Kraus 表示，块对角密度矩阵张成对应的复块对角代数。",
+      "reviewer": "site-review-vs8zYrDXTpWepyaWyRjad64nWDjnjaBTckWhNlW4QKc",
+      "scope": "内容评审涵盖书面更正的必要性、充分性、秩与维数边界。任意固定正权重是相对 Tong 论文的推广，团队选入冻结目标，Trureturing 文本已有证明。中心恒等的符号规范、秩双向及衰减表述和单块特例由同一 Gram 表示直接推出。文献笔记第 14–47 行的有限校准、Hurwitz–Radon 秩界和方形 qutrit 两探针结果属于不同测试问题。",
+      "source_statement": "原论文 arXiv:2612.16373v1 §4.3 定理二（PDF 第 16 页）与定理三（第 17 页）分别给出偶数维和奇数维的固定权重测试族，并断言全通道实酉。附录 C 第 22–25 页证明的是定理二，第 25 页从逐块酉作用推到单一全通道酉。Trureturing 固定笔记第 49–57 行给出更正分类，所链接的议题 1986 更正评论给出详细证明。"
+    },
+    "dependencies": "原论文 §2 的度量公式、§3 的二阶块公式和引理 1–3、§4.1 的 X 态定义与 §4.3 的原测试族用于对应。详细更正使用 Lieb 联合凹性及其数据处理、分数幂的算子单调性和积分表示、二维通道纯态保持与 Choi 秩一、实 Gram 分解。秩判据使用单位 Gram 向量的 Cauchy–Schwarz 和正交共轭的 Hilbert–Schmidt 等距性。评审范围为固定字节、数学陈述和书面证明。",
+    "domains": "复矩阵大小为 d×d，d≥1。通道定义域含任意复矩阵，探针和通道输出为半正定迹一态。块标签为 Fin ((d+1)/2)，中心线仅存在于奇数维。权重、Gram 矩阵、正交因子和参数取实数。α、1−α、β 均为正，β=1 包含在内。",
+    "nonvacuity": "每个允许维数都可用原论文权重或任意严格正归一权重构造探针，每个配对块可独立取 (e_i±i e_j)/√2，单中心取其基向量。恒等通道给出秩一见证，多块 pinching 给出秩等于块数的见证，跨块矩阵单位给出实际的非零衰减扇区。",
+    "preparer": "site-publication-b9d0be7c3d09816029df3c8286f3c2a112bb224d",
+    "reviewer": "site-review-vs8zYrDXTpWepyaWyRjad64nWDjnjaBTckWhNlW4QKc",
+    "source_sha256": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51",
+    "target_digest": "8993c54777ddcba16eedb58684a12851ba75c45cba5bde0b52cdf02730b8e82b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Qingchen Tong",
+      "Yijie Zheng",
+      "Chuanfa Wu",
+      "Zhaoqi Wu"
+    ],
+    "locator": "Section Four, subsection Three, Theorems Two and Three and Appendix C in the original paper. The written replacement is in the Cross-block coherences section of the fixed Trureturing library note.",
+    "path": "README.md",
+    "prior_credit": "Tong, Zheng, Wu and Wu introduced the source test families and asserted full-channel unitarity. The Trureturing correction gives the pinching counterexample and the exact Gram correlation classification. The fixed note was added by lexa-ms and identifies the correction comment.",
+    "revision": "b9d0be7c3d09816029df3c8286f3c2a112bb224d",
+    "sha256": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51"
+  },
+  "source_digest": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51",
+  "sources": {
+    "README.md": {
+      "sha256": "5e4193ca152dfb6bea94581e009b76a9d762e3ec4e9d187d1592099ca452bd51"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix Finset\nopen scoped MatrixOrder Matrix.Norms.L2Operator ComplexOrder NNReal BigOperators\n\nabbrev TongXFreezing.CMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\nabbrev TongXFreezing.RMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℝ\nabbrev TongXFreezing.Block (d : ℕ) := Fin ((d + 1) / 2)\n\ndef TongXFreezing.blockOf {d : ℕ} (i : Fin d) : Block d := by\n  refine ⟨min i.val (d - 1 - i.val), ?_⟩\n  have hi := i.isLt\n  by_cases h : i.val ≤ d - 1 - i.val\n  · rw [min_eq_left h]\n    omega\n  · have h' : d - 1 - i.val ≤ i.val := by omega\n    rw [min_eq_right h']\n    omega\n\ndef TongXFreezing.xState {d : ℕ} (ρ : CMatrix d) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1 ∧\n    ∀ i j, blockOf i ≠ blockOf j → ρ i j = 0\n\ndef TongXFreezing.isRealChannel {d : ℕ} (Φ : CMatrix d → CMatrix d) : Prop :=\n  ∃ (r : ℕ) (K : Fin r → CMatrix d),\n    (∀ k i j, (K k i j).im = 0) ∧\n    (∑ k, (K k).conjTranspose * K k) = 1 ∧\n    ∀ X, Φ X = ∑ k, K k * X * (K k).conjTranspose\n\ndef TongXFreezing.pureBlockVector {d : ℕ} (s : Block d) (v : Fin d → ℂ) : Prop :=\n  (∀ i, blockOf i ≠ s → v i = 0) ∧\n  (∑ i, Complex.normSq (v i)) = 1 ∧\n  ((∃ i j, i ≠ j ∧ blockOf i = s ∧ blockOf j = s) →\n    ∃ i j, blockOf i = s ∧ blockOf j = s ∧ (v i * star (v j)).im ≠ 0)\n\nnoncomputable def TongXFreezing.probe {d : ℕ} (w : Block d → ℝ)\n    (v : Block d → Fin d → ℂ) : CMatrix d :=\n  Matrix.of fun i j => ∑ s, (w s : ℂ) * (v s i * star (v s j))\n\nnoncomputable def TongXFreezing.imaginarity {d : ℕ} (α β : ℝ) (ρ : CMatrix d) : ℝ :=\n  let ρbar : CMatrix d := Matrix.of fun i j => star (ρ i j)\n  (1 - (((ρ ^ α) * (ρbar ^ (1 - α))).trace.re) ^ β) / ((1 - α) * β)\n\ndef TongXFreezing.orthogonal {d : ℕ} (U : RMatrix d) : Prop :=\n  U.transpose * U = 1 ∧ U * U.transpose = 1\n\ndef TongXFreezing.blockPermutation {d : ℕ}\n    (σ : Equiv.Perm (Block d)) (U : RMatrix d) : Prop :=\n  orthogonal U ∧\n  (∀ i j, blockOf i ≠ σ (blockOf j) → U i j = 0) ∧\n  (∀ i, i.val + i.val + 1 = d → σ (blockOf i) = blockOf i ∧ U i i = 1)\n\ndef TongXFreezing.correlation {d : ℕ} (G : Matrix (Block d) (Block d) ℝ) : Prop :=\n  G.PosSemidef ∧ ∀ s, G s s = 1\n\nnoncomputable def TongXFreezing.conjugateBy {d : ℕ} (U : RMatrix d) (X : CMatrix d) : CMatrix d :=\n  let W : CMatrix d := Matrix.of fun i j => (U i j : ℂ)\n  W * X * W.conjTranspose\n\nnoncomputable def TongXFreezing.gramMultiplier {d : ℕ} (G : Matrix (Block d) (Block d) ℝ)\n    (X : CMatrix d) : CMatrix d :=\n  Matrix.of fun i j => (G (blockOf i) (blockOf j) : ℂ) * X i j\n\nnoncomputable def TongXFreezing.pinching {d : ℕ} (X : CMatrix d) : CMatrix d :=\n  Matrix.of fun i j => if blockOf i = blockOf j then X i j else 0\n\nopen TongXFreezing in\ndef wishpool_target_prop : Prop :=\n  (∀ (d : ℕ), 1 ≤ d → ∀ (α β : ℝ), 0 < α → α < 1 → 0 < β → β ≤ 1 →\n    ∀ (w : Block d → ℝ), (∀ s, 0 < w s) → (∑ s, w s) = 1 →\n    ∀ (Φ : CMatrix d → CMatrix d),\n      ((isRealChannel Φ ∧ (∀ ρ, xState ρ → xState (Φ ρ)) ∧\n        (∀ v : Block d → Fin d → ℂ, (∀ s, pureBlockVector s (v s)) →\n          imaginarity α β (Φ (probe w v)) = imaginarity α β (probe w v))) ↔\n        ∃ (σ : Equiv.Perm (Block d)) (U : RMatrix d) (G : Matrix (Block d) (Block d) ℝ),\n          blockPermutation σ U ∧ correlation (d := d) G ∧\n            ∀ X, Φ X = conjugateBy U (gramMultiplier G X))) ∧\n  (∀ (d : ℕ), 1 ≤ d → ∀ (Φ : CMatrix d → CMatrix d)\n      (σ : Equiv.Perm (Block d)) (U : RMatrix d) (G : Matrix (Block d) (Block d) ℝ),\n    blockPermutation σ U → correlation (d := d) G →\n    (∀ X, Φ X = conjugateBy U (gramMultiplier G X)) →\n    (((∃ V : RMatrix d, orthogonal V ∧ ∀ X, Φ X = conjugateBy V X) ↔ G.rank = 1) ∧\n      (1 < G.rank → ∃ s t, s ≠ t ∧ |G s t| < 1))) ∧\n  (∀ (d : ℕ), 2 ≤ (d + 1) / 2 →\n    isRealChannel (@pinching d) ∧\n    (∀ (X : CMatrix d), pinching X = gramMultiplier (1 : Matrix (Block d) (Block d) ℝ) X) ∧\n    (∀ ρ, xState ρ → pinching ρ = ρ) ∧\n    (∀ (X : CMatrix d) i j, blockOf i ≠ blockOf j → pinching X i j = 0) ∧\n    ¬ (∃ V : RMatrix d, orthogonal V ∧ ∀ X, pinching X = conjugateBy V X))\n",
+    "state": "preparing",
+    "target_digest": "8993c54777ddcba16eedb58684a12851ba75c45cba5bde0b52cdf02730b8e82b"
+  },
+  "target_id": "proposition"
+}
